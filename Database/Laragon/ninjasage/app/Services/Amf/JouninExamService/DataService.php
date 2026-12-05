@@ -34,7 +34,9 @@ class DataService
             $char->save();
         }
 
-        $progress = explode(',', $char->jounin_exam_progress);
+        $progress = $char->rank >= Character::RANK_JOUNIN && !$char->jounin_claimed
+            ? array_fill(0, 5, '2')
+            : explode(',', $char->jounin_exam_progress);
 
         $data = [];
         foreach ($progress as $index => $status) {

@@ -39,6 +39,8 @@ class PromotionService
         }
 
         // Verify all stages are completed (status 2)
+        $alreadyPromoted = $char->rank >= Character::RANK_JOUNIN;
+        $canRecoverUnclaimedRewards = $alreadyPromoted && !$char->jounin_claimed;
         $progress = explode(',', $char->jounin_exam_progress);
         $allCompleted = true;
         foreach ($progress as $status) {
@@ -48,12 +50,12 @@ class PromotionService
             }
         }
 
-        if (!$allCompleted) {
+        if (!$allCompleted && !$canRecoverUnclaimedRewards) {
             return ['status' => 2, 'result' => 'You must complete all exam stages first!'];
         }
 
-        // Replay path: already Jounin or above — reset progress, no rewards.
-        if ($char->rank >= Character::RANK_JOUNIN) {
+        // A prior stage handler may have advanced the rank before rewards were claimed.
+        if ($alreadyPromoted && !$canRecoverUnclaimedRewards) {
             $char->jounin_exam_progress = '1,1,1,1,1';
             $char->save();
             Log::info("Jounin Exam replay completed for Char $charId (rank {$char->rank}), progress reset.");
@@ -99,7 +101,7 @@ class PromotionService
 
         // Promote
         $updated = $char->update([
-            'rank' => 5, // Jounin
+            'rank' => max((int)$char->rank, Character::RANK_JOUNIN),
             'jounin_claimed' => 1
         ]);
 

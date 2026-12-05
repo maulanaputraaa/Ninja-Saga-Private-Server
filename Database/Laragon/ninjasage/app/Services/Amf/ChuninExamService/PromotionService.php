@@ -39,6 +39,8 @@ class PromotionService
         }
 
         // Verify all stages are completed (status 2)
+        $alreadyPromoted = $char->rank >= Character::RANK_CHUNIN;
+        $canRecoverUnclaimedRewards = $alreadyPromoted && !$char->chunin_claimed;
         $progress = explode(',', $char->chunin_exam_progress);
         $allCompleted = true;
         foreach ($progress as $status) {
@@ -48,12 +50,12 @@ class PromotionService
             }
         }
 
-        if (!$allCompleted) {
+        if (!$allCompleted && !$canRecoverUnclaimedRewards) {
             return ['status' => 2, 'result' => 'You must complete all exam stages first!'];
         }
 
-        // Replay path: already Chunin or above — reset progress so they can go again, no rewards.
-        if ($char->rank >= Character::RANK_CHUNIN) {
+        // A prior stage handler may have advanced the rank before rewards were claimed.
+        if ($alreadyPromoted && !$canRecoverUnclaimedRewards) {
             $char->chunin_exam_progress = '1,1,1,1,1';
             $char->save();
             Log::info("Chunin Exam replay completed for Char $charId (rank {$char->rank}), progress reset.");
@@ -123,7 +125,7 @@ class PromotionService
 
         // Promote
         $updated = $char->update([
-            'rank' => 3, // Chunin
+            'rank' => max((int)$char->rank, Character::RANK_CHUNIN),
             'chunin_claimed' => 1
         ]);
 

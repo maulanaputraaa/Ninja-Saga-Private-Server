@@ -28,7 +28,9 @@ class DataService
             return ['status' => 0, 'error' => 'Character not found'];
         }
 
-        $progress = explode(',', $char->chunin_exam_progress);
+        $progress = $char->rank >= Character::RANK_CHUNIN && !$char->chunin_claimed
+            ? array_fill(0, 5, '2')
+            : explode(',', $char->chunin_exam_progress);
 
         $data = [];
         foreach ($progress as $index => $status) {
