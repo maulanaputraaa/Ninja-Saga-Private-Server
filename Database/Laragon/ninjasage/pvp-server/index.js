@@ -149,7 +149,7 @@ const STAGE_IDS = [
 ];
 
 // ─── Start ─────────────────────────────────────────────────────────────────────
-httpServer.listen(config.port, () => {
+httpServer.listen(config.port, config.host, () => {
   console.log(`[PVP] Socket.IO server listening on port ${config.port}`);
   console.log(`[PVP] Namespace: /pvp`);
   console.log(`[PVP] Turn duration: ${config.turnDuration}s`);

@@ -15,6 +15,48 @@ class PetServiceDirectTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_buy_pet_resolves_legacy_pet_swf_ids(): void
+    {
+        $user = User::factory()->create(['account_type' => 0]);
+        $user->forceFill(['session_key' => 'pet-purchase-test-session'])->save();
+
+        $character = Character::create([
+            'user_id' => $user->id,
+            'name' => 'Pet Buyer',
+            'gender' => 0,
+            'hair_style' => 1,
+            'hair_color' => 'black',
+            'skin_color' => 'light',
+            'level' => 1,
+            'rank' => 1,
+            'gold' => 1000,
+        ]);
+
+        Pet::create([
+            'pet_id' => '3',
+            'name' => 'Easa',
+            'swf' => 'pet_easa',
+            'price_gold' => 100,
+            'price_tokens' => 0,
+            'premium' => false,
+            'skills' => [],
+        ]);
+
+        $service = new PetService();
+        $result = $service->buyPet([$character->id, $user->session_key, 'pet_easa']);
+
+        $this->assertSame(1, $result['status']);
+        $this->assertSame(900, $character->fresh()->gold);
+        $this->assertDatabaseHas('character_pets', [
+            'character_id' => $character->id,
+            'pet_id' => '3',
+            'name' => 'Easa',
+        ]);
+
+        $pets = $service->getPets([$character->id, $user->session_key]);
+        $this->assertSame('pet_easa', $pets['pets'][0]['pet_swf']);
+    }
+
     public function test_rename_pet()
     {
         // 1. Create User

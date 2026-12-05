@@ -252,6 +252,7 @@ cp .env.example .env
 
 ```env
 PORT=3002
+HOST=127.0.0.1
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=ninjasage
@@ -261,6 +262,7 @@ CHAT_ADMIN_SECRET=your_secret_here
 ```
 
 > `CHAT_ADMIN_SECRET` must match the value you set in the Laravel `.env`.
+> `HOST=127.0.0.1` keeps the chat and Flash policy ports local to this machine. Use `0.0.0.0` only if other devices need to connect.
 
 Start the chat server:
 
@@ -299,6 +301,7 @@ cp .env.example .env
 
 ```env
 PORT=3000
+HOST=127.0.0.1
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=ninjasage

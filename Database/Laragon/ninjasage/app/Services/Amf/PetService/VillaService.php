@@ -133,7 +133,10 @@ class VillaService
         $petsOut  = [];
 
         foreach ($charPets as $cp) {
-            $config   = Pet::where('pet_id', $cp->pet_id)->first();
+            $config   = Pet::query()
+                ->where('pet_id', $cp->pet_id)
+                ->orWhere('swf', $cp->pet_id)
+                ->first();
             $duration = $this->trainingSeconds($cp->level);
             $gold     = $this->trainingGold($cp->level);
 
@@ -142,7 +145,7 @@ class VillaService
                 'pet_name'        => $cp->name ?? ($config->name ?? 'Unknown Pet'),
                 'pet_level'       => (int) $cp->level,
                 'pet_xp'          => (int) $cp->xp,
-                'pet_swf'         => $cp->pet_id,           // type ID for SWF loading
+                'pet_swf'         => $config->swf ?? $cp->pet_id, // type ID for SWF loading
                 'train_time_text' => $this->formatDuration($duration),
                 'train_gold'      => $gold,
             ];

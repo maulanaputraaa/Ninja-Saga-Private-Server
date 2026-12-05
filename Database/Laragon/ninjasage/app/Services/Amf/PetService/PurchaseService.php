@@ -4,6 +4,7 @@ namespace App\Services\Amf\PetService;
 
 use App\Models\Character;
 use App\Models\CharacterPet;
+use App\Models\Pet;
 use App\Models\User;
 use App\Services\Amf\Concerns\ValidatesSession;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ class PurchaseService
 
                 // Allow duplicates: Removed check for existing pet
 
-                $petConfig = \App\Models\Pet::where('pet_id', $petId)->first();
+                $petConfig = $this->findPetConfig($petId);
 
                 if (!$petConfig) return ['status' => 0, 'error' => 'Pet data not found!'];
 
@@ -63,7 +64,7 @@ class PurchaseService
 
                 CharacterPet::create([
                     'character_id' => $charId,
-                    'pet_id' => $petId,
+                    'pet_id' => $petConfig->pet_id,
                     'name' => $petConfig->name,
                     'level' => 1,
                     'xp' => 0
@@ -112,12 +113,12 @@ class PurchaseService
                     return ['status' => 0, 'error' => 'Permission denied.'];
                 }
 
-                $petConfig = \App\Models\Pet::where('pet_id', $petId)->first();
+                $petConfig = $this->findPetConfig($petId);
                 if (!$petConfig) return ['status' => 0, 'error' => 'Pet data not found!'];
 
                 CharacterPet::create([
                     'character_id' => $charId,
-                    'pet_id' => $petId,
+                    'pet_id' => $petConfig->pet_id,
                     'name' => $petConfig->name,
                     'level' => 1,
                     'xp' => 0
@@ -132,5 +133,13 @@ class PurchaseService
             Log::error("Grant Pet Error: " . $e->getMessage());
             return ['status' => 0, 'error' => 'Internal Server Error'];
         }
+    }
+
+    private function findPetConfig($petId): ?Pet
+    {
+        return Pet::query()
+            ->where('pet_id', (string) $petId)
+            ->orWhere('swf', (string) $petId)
+            ->first();
     }
 }

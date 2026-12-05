@@ -32,7 +32,7 @@ const policyServer = net.createServer(socket => {
     socket.destroy();
   });
 });
-policyServer.listen(843, () => {
+policyServer.listen(843, config.host, () => {
   console.log('[Chat] Flash socket policy server listening on port 843');
 });
 policyServer.on('error', err => {
@@ -128,7 +128,7 @@ messageStore.init()
     globalNs = new ChatNamespace(io.of('/global-chat'), { isClan: false });
     clanNs   = new ChatNamespace(io.of('/clan-chat'),   { isClan: true  });
 
-    httpServer.listen(config.port, () => {
+    httpServer.listen(config.port, config.host, () => {
       console.log(`[Chat] Socket.IO server listening on port ${config.port}`);
       console.log(`[Chat] Namespaces: /global-chat, /clan-chat`);
     });

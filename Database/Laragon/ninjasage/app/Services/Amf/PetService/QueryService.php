@@ -41,7 +41,10 @@ class QueryService
 
         $petList = [];
         foreach ($pets as $p) {
-            $config = \App\Models\Pet::where('pet_id', $p->pet_id)->first();
+            $config = \App\Models\Pet::query()
+                ->where('pet_id', $p->pet_id)
+                ->orWhere('swf', $p->pet_id)
+                ->first();
             $petList[] = [
                 'pet' => $p->id,
                 'char_id' => $charId,
@@ -51,7 +54,7 @@ class QueryService
                 'pet_level' => $p->level,
                 'pet_skills' => $config ? $config->calculateSkillsString($p->level) : "1,1,1,1,1,1",
                 'pet_mp' => (int) $p->maturity_points,
-                'pet_swf' => $p->pet_id // Type ID for SWF loading
+                'pet_swf' => $config->swf ?? $p->pet_id // Type ID for SWF loading
             ];
         }
 
